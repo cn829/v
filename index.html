@@ -93,10 +93,14 @@
   var CAM_D   = 22.0;
   var CAM_H   = 4.6;
   var PITCH   = 0.93;              // 俯角 53°
-  var SCALE_K = 1.42;
+  var SCALE_K = 1.32;
   var CP0 = Math.cos(PITCH), SP0 = Math.sin(PITCH);
-  // 竖直落点自动对齐：蛋糕底盘停在画面高度的 73.5% 处
-  var CY = 0.625 + (CAM_D * SP0 - CAM_H * CP0) * SCALE_K / (CAM_H * SP0 + CAM_D * CP0);
+  // 构图：整套蛋糕在画面里的上下范围固定，居中略偏上，任何画幅都不会压字或出框
+  var ZC_B  = CAM_H * SP0 + CAM_D * CP0;                                   // 底盘中心深度
+  var YC_TOP = (3.94 - CAM_H) * CP0 + CAM_D * SP0;                          // 蜡烛尖
+  var YC_BOT = (0.06 - CAM_H) * CP0 - (3.82 - CAM_D) * SP0;                 // 托盘前沿
+  var YC_MID = (YC_TOP + YC_BOT) * 0.5;
+  var ANCHOR = 0.56;               // 蛋糕中心落在画面高度的 44%
 
   var angle = 0, last = 0;
 
@@ -572,7 +576,8 @@
     var cosA = Math.cos(angle), sinA = Math.sin(angle);
     var cp = Math.cos(PITCH), sp = Math.sin(PITCH);
     var grow = 0.90 + 0.10 * introA;
-    var fscale = Math.min(H, W * 1.15) * SCALE_K * grow, cxs = W * 0.5, cys = H * CY;
+    var fscale = Math.min(H, W * 1.15) * SCALE_K * grow, cxs = W * 0.5;
+    var cys = H * ANCHOR + YC_MID * (fscale / ZC_B);
     var w4 = W << 2;
 
     data.fill(0);
